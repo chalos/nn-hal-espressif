@@ -823,7 +823,12 @@ esp_err_t ieee802154_mac_init(void)
 
 esp_err_t ieee802154_mac_deinit(void)
 {
-    esp_err_t ret = esp_intr_disable(s_ieee802154_isr_handle);
+    if (s_ieee802154_isr_handle == NULL) {
+        return ESP_OK;
+    }
+    /* Free (not just disable) the interrupt so esp_intr_alloc() succeeds on
+     * the next esp_ieee802154_enable() call. */
+    esp_err_t ret = esp_intr_free(s_ieee802154_isr_handle);
     s_ieee802154_isr_handle = NULL;
     ESP_RETURN_ON_FALSE(ret == ESP_OK, ESP_FAIL, IEEE802154_TAG, "IEEE802154 MAC ISR deinit failed");
     ESP_RETURN_ON_FALSE(ieee802154_sleep_deinit() == ESP_OK, ESP_FAIL, IEEE802154_TAG, "IEEE802154 MAC sleep deinit failed");

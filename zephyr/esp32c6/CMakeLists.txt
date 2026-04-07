@@ -418,6 +418,14 @@ if(CONFIG_SOC_SERIES_ESP32C6)
         zephyr_sources(../port/coex/coex_stubs.c)
       endif()
 
+      # Expose the ESP-IDF coexistence config symbols to all C translation units
+      # so that esp_ieee802154_dev.c, esp_bt_adapter.c, etc. can see them and
+      # skip the ieee802154_ll_disable_coex() / skip coex_init() no-ops.
+      zephyr_compile_definitions(
+        CONFIG_SW_COEXIST_ENABLE=1
+        CONFIG_ESP_COEX_SW_COEXIST_ENABLE=1
+      )
+
       zephyr_link_libraries(
         coexist
           -L${CMAKE_CURRENT_SOURCE_DIR}/../blobs/lib/${CONFIG_SOC_SERIES}
